@@ -13,19 +13,20 @@ datasource db {
 }
 
 model User {
-  id            String        @id @default(cuid())
+  id            String         @id @default(cuid())
   name          String
-  email         String        @unique
+  email         String         @unique
   passwordHash  String
   emailVerified DateTime?
-  currency      String        @default("INR")
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  currency      String         @default("INR")
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
   accounts      Account[]
   categories    Category[]
   transactions  Transaction[]
   budgets       Budget[]
   sessions      Session[]
+  oneTimeTokens OneTimeToken[]
 
   @@map("users")
 }
@@ -144,4 +145,31 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@map("rate_limits")
+}
+
+enum TokenType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+model OneTimeToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  type      TokenType
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@map("one_time_tokens")
 }

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Routes } from "./lib/routes";
-import { SESSION_COOKIE } from "./lib/auth/session";
+import { SESSION_COOKIE } from "./lib/auth/constants";
 
 const PROTECTED_PAGES = [
   Routes.dashboard,

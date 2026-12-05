@@ -1,3 +1,4 @@
+import "server-only";
 import { redirect } from "next/navigation";
 import { getSession } from "./session";
 import { Routes } from "../routes";
@@ -8,7 +9,7 @@ export async function getCurrentUser() {
 }
 
 export async function requireUser() {
-  const user = getCurrentUser();
+  const user = await getCurrentUser();
   if (!user) redirect(Routes.login);
   return user;
 }

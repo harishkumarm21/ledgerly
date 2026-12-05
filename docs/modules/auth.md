@@ -63,3 +63,31 @@ loginSchema → findUnique(email) → verifyPassword(pw, hash ?? DUMMY_HASH)
 - Every query: where { userId: user.id } (no RLS here → app enforces isolation)
 - Logout = POST Server Action (never a GET link) → delete row + cookie
 - Promise.all → parallel queries
+
+## Rate limiting (lib/rate-limit.ts)
+- Fixed window: key → { count, resetAt }; ≥ limit → block until resetAt
+- Keys: login:email:<email> (5/15min), login:ip:<ip> (20/15min)
+- Stored in DB (shared across serverless instances); Map would reset per instance
+- upsert = create-or-update | { increment: 1 } = atomic +1
+- Check before bcrypt; reset email key on success
+- IP from x-forwarded-for (first entry) behind a proxy
+
+## Forgot password (forgot-password/action.ts)
+Zod → rate limit (3/h email, 10/h IP) → after(find user → token → email) → same message always
+
+- Message enumeration → identical response for known/unknown emails
+- Timing enumeration → slow work in after() → equal response time
+- after() (next/server) → runs after the response; serverless keeps it alive
+- Errors inside after() → must be logged there (can't reach the user)
+- Action returning data → state.ok && state.data.message → early-return success UI
+
+## Reset password
+GET page → isOneTimeTokenValid (check only) → form with hidden token
+POST action → consume (single use) → hash → $transaction[update hash, delete ALL sessions] → /login?reset=1
+
+- Check on GET, consume on POST → email scanners can't burn the link
+- Revoke all sessions on reset → kicks out attackers (DB sessions advantage)
+- Hash before the transaction → keep transactions short
+- $transaction([...]) returns results in order → destructure
+- metadata referrer: no-referrer → token not leaked via Referer
+- Reset proves inbox ownership → set emailVerified

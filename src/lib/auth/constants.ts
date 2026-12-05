@@ -1,0 +1,1 @@
+export const SESSION_COOKIE = "ledgerly_session";

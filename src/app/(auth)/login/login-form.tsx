@@ -39,6 +39,15 @@ export function LoginForm() {
         errors={errors?.password}
       />
 
+      <div className="text-right">
+        <Link
+          href={Routes.forgotPassword}
+          className="text-sm text-muted-foreground underline"
+        >
+          Forgot password?
+        </Link>
+      </div>
+
       {generalError && (
         <p className="rounded-md bg-destructive/10 p-2 text-sm text-destructive">
           {generalError}
