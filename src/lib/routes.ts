@@ -5,8 +5,11 @@ export const Routes = {
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
   dashboard: "/dashboard",
-  accounts: "accounts",
+  accounts: "/accounts",
+  newAccount: "/accounts/new",
+  editAccount: (id: string) => `/accounts/${id}/edit`,
+  categories: "/categories",
   transactions: "/transactions",
   budgets: "/budgets",
-  settings: "/settings"
+  settings: "/settings",
 } as const;

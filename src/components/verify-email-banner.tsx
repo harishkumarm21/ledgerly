@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { resendVerification } from "@/app/dashboard/actions";
+import { resendVerification } from "@/app/(app)/dashboard/actions";
 import { Button } from "@/components/ui/button";
 
 export function VerifyEmailBanner({ email }: { email: string }) {

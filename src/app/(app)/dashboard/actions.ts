@@ -7,7 +7,7 @@ import { logger } from "@/lib/logger";
 
 // No form fields → plain Server Action returning a small result
 export async function resendVerification(): Promise<{ ok: boolean; message: string }> {
-  const user = await requireUser();                         // never trust the client: re-check
+  const user = await requireUser(); // never trust the client: re-check
   if (user.emailVerified) return { ok: true, message: "Your email is already verified." };
 
   const limit = await rateLimit(`verify:${user.id}`, 3, 60 * 60 * 1000); // 3 per hour
