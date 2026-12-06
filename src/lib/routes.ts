@@ -9,6 +9,8 @@ export const Routes = {
   newAccount: "/accounts/new",
   editAccount: (id: string) => `/accounts/${id}/edit`,
   categories: "/categories",
+  newCategory: "/categories/new",
+  editCategory: (id: string) => `/categories/${id}/edit`,
   transactions: "/transactions",
   budgets: "/budgets",
   settings: "/settings",
