@@ -9,6 +9,7 @@ const PROTECTED_PAGES = [
   Routes.budgets,
   Routes.transactions,
   Routes.categories,
+  Routes.recurring,
 ];
 
 export function proxy(request: NextRequest) {

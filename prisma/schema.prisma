@@ -13,20 +13,21 @@ datasource db {
 }
 
 model User {
-  id            String         @id @default(cuid())
-  name          String
-  email         String         @unique
-  passwordHash  String
-  emailVerified DateTime?
-  currency      String         @default("INR")
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  accounts      Account[]
-  categories    Category[]
-  transactions  Transaction[]
-  budgets       Budget[]
-  sessions      Session[]
-  oneTimeTokens OneTimeToken[]
+  id             String          @id @default(cuid())
+  name           String
+  email          String          @unique
+  passwordHash   String
+  emailVerified  DateTime?
+  currency       String          @default("INR")
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  accounts       Account[]
+  categories     Category[]
+  transactions   Transaction[]
+  budgets        Budget[]
+  sessions       Session[]
+  oneTimeTokens  OneTimeToken[]
+  recurringRules RecurringRule[]
 
   @@map("users")
 }
@@ -50,8 +51,10 @@ model Account {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  transactions Transaction[] @relation("FromAccount")
-  transfersIn  Transaction[] @relation("ToAccount")
+  transactions  Transaction[]   @relation("FromAccount")
+  transfersIn   Transaction[]   @relation("ToAccount")
+  recurringFrom RecurringRule[] @relation("RecurringFrom")
+  recurringTo   RecurringRule[] @relation("RecurringTo")
 
   @@unique([userId, name])
   @@index([userId])
@@ -74,8 +77,9 @@ model Category {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  transactions Transaction[]
-  budgets      Budget[]
+  transactions   Transaction[]
+  budgets        Budget[]
+  recurringRules RecurringRule[]
 
   @@unique([userId, name, type])
   @@index([userId])
@@ -109,6 +113,11 @@ model Transaction {
   categoryId String?
   category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
+  // Set when created by a recurring rule; unique per (rule, date) → never generated twice
+  recurringRuleId String?
+  recurringRule   RecurringRule? @relation(fields: [recurringRuleId], references: [id], onDelete: SetNull)
+
+  @@unique([recurringRuleId, date])
   @@index([userId, date])
   @@index([accountId])
   @@index([categoryId])
@@ -172,4 +181,43 @@ model OneTimeToken {
 
   @@index([userId, type])
   @@map("one_time_tokens")
+}
+
+enum Frequency {
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+model RecurringRule {
+  id        String          @id @default(cuid())
+  type      TransactionType
+  amount    Decimal         @db.Decimal(12, 2)
+  note      String?
+  frequency Frequency
+  anchorDay Int // day of month from the start date (31 → last day in short months)
+  nextDate  DateTime        @db.Date
+  endDate   DateTime?       @db.Date
+  isActive  Boolean         @default(true)
+  lastRunAt DateTime?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  accountId String
+  account   Account @relation("RecurringFrom", fields: [accountId], references: [id], onDelete: Cascade)
+
+  toAccountId String?
+  toAccount   Account? @relation("RecurringTo", fields: [toAccountId], references: [id], onDelete: Cascade)
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  transactions Transaction[]
+
+  @@index([isActive, nextDate])
+  @@index([userId])
+  @@map("recurring_rules")
 }

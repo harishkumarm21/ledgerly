@@ -17,5 +17,6 @@ export const Routes = {
   importTransactions: "/transactions/import",
   editTransaction: (id: string) => `/transactions/${id}/edit`,
   budgets: "/budgets",
+  recurring: "/recurring",
   settings: "/settings",
 } as const;

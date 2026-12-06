@@ -7,6 +7,7 @@ const envSchema = z.object({
   APP_URL: z.url(),                         // must be a real URL
   RESEND_API_KEY: z.string().optional(),    // optional: dev fallback prints emails
   EMAIL_FROM: z.string().optional(),
+  CRON_SECRET: z.string().min(16).optional(), // protects /api/cron/* (set on Vercel)
 });
 
 const parsed = envSchema.safeParse(process.env);

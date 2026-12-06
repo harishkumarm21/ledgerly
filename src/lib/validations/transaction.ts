@@ -11,7 +11,7 @@ export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
 // Empty <select> / <input> → undefined
 const optionalId = z.preprocess((v) => (v === "" ? undefined : v), z.string().optional());
 
-const fields = z.object({
+export const transactionFields = z.object({
   type: z.enum(TransactionType, { error: "Choose a type" }),
   amount: money.refine((n) => n > 0, "Amount must be greater than 0"),
   date: z.iso.date("Pick a valid date"),
@@ -22,7 +22,10 @@ const fields = z.object({
 });
 
 // Rules that depend on the type → superRefine (runs after the fields pass)
-function typeRules(data: z.infer<typeof fields>, ctx: z.RefinementCtx) {
+export function typeRules(
+  data: { type: string; accountId: string; toAccountId?: string; categoryId?: string },
+  ctx: z.RefinementCtx,
+) {
   if (data.type === "TRANSFER") {
     if (!data.toAccountId) {
       ctx.addIssue({ code: "custom", path: ["toAccountId"], message: "Choose the account to transfer to" });
@@ -34,8 +37,8 @@ function typeRules(data: z.infer<typeof fields>, ctx: z.RefinementCtx) {
   }
 }
 
-export const transactionSchema = fields.superRefine(typeRules);
-export const updateTransactionSchema = fields.extend({ id: z.string().min(1) }).superRefine(typeRules);
+export const transactionSchema = transactionFields.superRefine(typeRules);
+export const updateTransactionSchema = transactionFields.extend({ id: z.string().min(1) }).superRefine(typeRules);
 
 export type TransactionInput = z.infer<typeof transactionSchema>;
 

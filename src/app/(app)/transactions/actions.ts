@@ -10,28 +10,7 @@ import { requireUser } from "@/lib/auth/current-user";
 import { parseDay } from "@/lib/dates";
 import { transactionSchema, updateTransactionSchema, type TransactionInput } from "@/lib/validations/transaction";
 import { Routes } from "@/lib/routes";
-
-// The ids in the form came from the browser → prove they belong to this user
-async function checkReferences(userId: string, input: TransactionInput) {
-  const accountIds = [input.accountId, input.toAccountId].filter((id): id is string => !!id);
-
-  const [ownedAccounts, category] = await Promise.all([
-    prisma.account.count({ where: { userId, id: { in: accountIds } } }),
-    input.categoryId
-      ? prisma.category.findFirst({ where: { userId, id: input.categoryId }, select: { type: true } })
-      : null,
-  ]);
-
-  if (ownedAccounts !== accountIds.length) {
-    throw new AppError("BAD_ACCOUNT", "Choose one of your accounts", "accountId");
-  }
-  if (input.type !== "TRANSFER") {
-    if (!category) throw new AppError("BAD_CATEGORY", "Choose one of your categories", "categoryId");
-    if (category.type !== input.type) {
-      throw new AppError("CATEGORY_TYPE", `Pick an ${input.type.toLowerCase()} category`, "categoryId");
-    }
-  }
-}
+import { checkReferences } from "@/lib/data/references";
 
 // Form input → DB columns (transfers never have a category; others never have a target)
 function toData(input: TransactionInput) {

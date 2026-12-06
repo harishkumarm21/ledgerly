@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Wallet, Tags, ArrowLeftRight, PiggyBank, Settings } from "lucide-react";
+import { LayoutDashboard, Wallet, Tags, ArrowLeftRight, PiggyBank, Repeat, Settings } from "lucide-react";
 import { Routes } from "@/lib/routes";
 
 const LINKS = [
@@ -11,6 +11,7 @@ const LINKS = [
   { href: Routes.transactions, label: "Transactions", icon: ArrowLeftRight },
   { href: Routes.categories, label: "Categories", icon: Tags },
   { href: Routes.budgets, label: "Budgets", icon: PiggyBank },
+  { href: Routes.recurring, label: "Recurring", icon: Repeat },
   { href: Routes.settings, label: "Settings", icon: Settings },
 ];
 
