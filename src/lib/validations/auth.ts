@@ -1,19 +1,19 @@
 import { z } from "zod";
 
-const email = z
+export const email = z
   .string()
   .trim()
   .toLowerCase()
   .pipe(z.email("Enter a valid email"));
 
-const password = z
+export const password = z
   .string()
-  .min(8, "Password must be atleast 8 characters")
+  .min(8, "Password must be at least 8 characters")
   .max(72, "Password is too long");
 
 export const registerSchema = z
   .object({
-    name: z.string().trim().min(2, "Name must be atleast 2 characters").max(50),
+    name: z.string().trim().min(2, "Name must be at least 2 characters").max(50),
     email,
     password,
     confirmPassword: z.string(),
