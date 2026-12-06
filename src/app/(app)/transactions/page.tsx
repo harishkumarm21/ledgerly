@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Download, Plus, Upload } from "lucide-react";
 import { requireUser } from "@/lib/auth/current-user";
 import { getTransactionOptions, listTransactions } from "@/lib/data/transactions";
 import { parseFilters } from "@/lib/validations/transaction";
@@ -37,9 +37,20 @@ export default async function TransactionsPage({ searchParams }: Props) {
           <h1 className="text-2xl font-bold">Transactions</h1>
           <p className="text-sm text-muted-foreground">{total} result(s)</p>
         </div>
-        <Button asChild>
-          <Link href={Routes.newTransaction}><Plus /> Add transaction</Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline">
+            {/* plain <a>: a file download, not a page navigation */}
+            <a href={`${Routes.exportTransactions}?${new URLSearchParams(Object.entries(linkParams).filter((e): e is [string, string] => !!e[1])).toString()}`}>
+              <Download /> Export CSV
+            </a>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href={Routes.importTransactions}><Upload /> Import</Link>
+          </Button>
+          <Button asChild>
+            <Link href={Routes.newTransaction}><Plus /> Add transaction</Link>
+          </Button>
+        </div>
       </div>
 
       <Filters filters={filters} accounts={options.accounts} categories={options.categories} />

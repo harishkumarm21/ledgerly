@@ -5,7 +5,7 @@ import { parseDay } from "@/lib/dates";
 import { PAGE_SIZE, type TransactionFilters } from "@/lib/validations/transaction";
 
 // Filters → Prisma where. Always starts from userId.
-function buildWhere(userId: string, f: TransactionFilters): Prisma.TransactionWhereInput {
+export function buildWhere(userId: string, f: TransactionFilters): Prisma.TransactionWhereInput {
   const where: Prisma.TransactionWhereInput = { userId };
 
   if (f.type) where.type = f.type;
@@ -70,4 +70,18 @@ export async function getTransactionOptions(userId: string) {
     }),
   ]);
   return { accounts, categories };
+}
+
+// Every matching row (no pagination) for CSV export, capped for safety
+export function listForExport(userId: string, filters: TransactionFilters, limit = 10_000) {
+  return prisma.transaction.findMany({
+    where: buildWhere(userId, filters),
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    take: limit,
+    include: {
+      account: { select: { name: true } },
+      toAccount: { select: { name: true } },
+      category: { select: { name: true } },
+    },
+  });
 }

@@ -13,6 +13,8 @@ export const Routes = {
   editCategory: (id: string) => `/categories/${id}/edit`,
   transactions: "/transactions",
   newTransaction: "/transactions/new",
+  exportTransactions: "/transactions/export",
+  importTransactions: "/transactions/import",
   editTransaction: (id: string) => `/transactions/${id}/edit`,
   budgets: "/budgets",
   settings: "/settings",
