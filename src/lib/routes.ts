@@ -12,6 +12,8 @@ export const Routes = {
   newCategory: "/categories/new",
   editCategory: (id: string) => `/categories/${id}/edit`,
   transactions: "/transactions",
+  newTransaction: "/transactions/new",
+  editTransaction: (id: string) => `/transactions/${id}/edit`,
   budgets: "/budgets",
   settings: "/settings",
 } as const;
